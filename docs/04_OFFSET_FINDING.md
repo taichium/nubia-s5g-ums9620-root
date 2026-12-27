@@ -767,6 +767,45 @@ Summary: OK=0  ALREADY_PATCHED=2  MISMATCH=0  OUT_OF_RANGE=0
 - [ ] 生成したファイルのサイズが元と同じか
 - [ ] 書き込み前に純正 `uboot_b.bin` のバックアップがあるか
 
+### Step 8: パッチ済みファイルの検証（パッチ後）
+
+パッチ生成後、`uboot_patched_ret.img` に対しても `verify_offsets.py` を
+実行し、パッチが正しく書き込まれたかを確認します。
+
+```cmd
+python verify_offsets.py uboot_patched_ret.img
+magic64 適用後の構造変化:
+```
+
+magic64 は署名対象の payload を 0x200 から 0x210 へ 0x10 バイト
+移動させるため、コードオフセットからファイルオフセットへの変換式が
++0x200 から +0x210 に変わります。verify_offsets.py は
+0x200 の命令（B 命令 + パディング）から magic64 適用済みかを
+自動検出し、適切なヘッダサイズで検証します。
+
+期待される出力:
+
+```
+Mode: magic64-patched
+Header size: 0x210
+...
+  [ALREADY_PATCHED] code 0x1fec8  file 0x200d8
+  [ALREADY_PATCHED] code 0xbb08  file 0xbd18
+[MISMATCH] が出た場合は、パッチ生成コマンドの打ち間違い、または
+magic64 適用の失敗です。Step 6 の生成コマンドを再確認してください。
+```
+
+---
+
+## 💎 まとめ
+
+| 実行対象 | 目的 | 期待される status |
+|---|---|---|
+| `uboot_b.bin`（純正） | パッチ前の安全チェック | `[OK]` × 2 |
+| `uboot_patched_ret.img`（パッチ済み） | パッチが正しく当たったか確認 | `[ALREADY_PATCHED]` × 2 |
+
+**2回実行する**のが正しい使い方です。`scripts/README.md` と `docs/04_OFFSET_FINDING.md` に上記の追記を行えば、初見のユーザーも迷わず両方の検証を実行できます。
+
 ---
 
 ## 8. まとめ
