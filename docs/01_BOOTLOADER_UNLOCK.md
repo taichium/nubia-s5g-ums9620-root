@@ -369,4 +369,4 @@ USB 接続**で BootROM モードに入り、`unlock_autopatch_9620_autodl.bat` 
 - [TomKing062/CVE-2022-38694_unlock_bootloader](https://github.com/TomKing062/CVE-2022-38694_unlock_bootloader) — BLU パッケージ
 - [TheGammaSqueeze/UnisocBypass](https://github.com/TheGammaSqueeze/UnisocBypass) — magic64 パッケージャー（次のステップで使用）
 - [zjh812/VN300E-UMS9620-root](https://github.com/zjh812/VN300E-UMS9620-root) — 同型機の先行事例
-```
+
