@@ -70,3 +70,11 @@ GitHubのREADMEで最もよく使われる定番のスタイルです。
 ```cmd
 cd /d C:\ums9620_ZTE_universal
 unlock_autopatch_9620_autodl.bat
+```
+
+冒頭の adb reboot autodloader は、端末が既にオフの場合は
+device not found エラーが出ますが無視して大丈夫です。
+
+Waiting for dl_diag connection (300s) と表示されたら、
+音量下ボタン（ー）だけを押しっぱなしにして USB ケーブルを接続します
+（電源ボタンには触れないでください）。
