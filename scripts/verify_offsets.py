@@ -30,21 +30,27 @@ import struct
 import sys
 
 # ──────────────────────────────────────────────────────────────────────
-# 検証対象（ファームウェア 2.8.0_U / Nubia S 5G Z6701S で確認済み）
+# 検証対象（ファームウェア 2.8.0_U / Nubia S 5G A403ZT / Z6701S で確認済み）
 #
 # key:   コードオフセット（ファイルオフセット - DHTB ヘッダ 0x200）
-# value: (期待ワード, 説明, パッチワード)
+#         magic_pack_ums9620.py の --patch に渡す値と同じ
+# value: (期待ワード, パッチワード, 説明)
 #   - 期待ワード: 純正 uboot_b.bin に入っているべき現在のワード
+#                 ※ little-endian 32bit 値（struct.unpack('<I', ...) の結果）
 #   - パッチワード: magic64 で書き込む予定のワード
+#
+# ファイル上のバイト列との関係:
+#   期待ワード 0xA9BE7BFD → ファイルバイト列 fd 7b be a9
+#   （ARM64 命令は little-endian で格納される）
 # ──────────────────────────────────────────────────────────────────────
 PATCHES = {
-    0x1fec8: (
-        0x97FFAF10,   # BL 0xbd08 (符号付き imm26 = -0x50e8)
+    0x1FEC8: (
+        0x97FFAF10,   # BL 0xbd08 (signed imm26 = -0x143c0)
         0xD503201F,   # NOP
         "BL 0xbd08 (警告呼び出し) -> NOP",
     ),
     0xBB08: (
-        0xFD7BBEA9,   # STP X29, X30, [SP, #-0x20]!
+        0xA9BE7BFD,   # STP X29, X30, [SP, #-0x20]!
         0xD65F03C0,   # RET
         "0xbd08 関数先頭 -> RET",
     ),
