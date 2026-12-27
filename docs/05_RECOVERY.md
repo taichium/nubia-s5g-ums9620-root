@@ -61,8 +61,7 @@ Nubia S 5G (Z6701S / UMS9620) の Root 化作業中に起動しなくなった�
      exec ^
      w init_boot_b init_boot_b.bin ^
      set_active b reset
-   ```
-   `Waiting for dl_diag connection (300s)` と表示されたら待機完了。
+Waiting for dl_diag connection (300s) と表示されたら待機完了。
 
 2. **音量下ボタンを先に押しっぱなし**にする（離さない）
 
@@ -107,6 +106,11 @@ spd_dump --wait 300 exec_addr 0x65012f48 ^
   reset
 ```
 
+> **引数の意味**: `exec_addr` / `fdl` のロード先は固定値です。
+> 詳細は「[BootROM モードに入る方法](#bootrom-モードに入る方法)」の
+> 引数早見表を参照してください。
+
+
 ### 確認
 
 - `Write Part Done: init_boot_b` が表示され、
@@ -144,6 +148,11 @@ spd_dump --wait 300 exec_addr 0x65012f48 ^
   reset
 ```
 
+> **引数の意味**: `exec_addr` / `fdl` のロード先は固定値です。
+> 詳細は「[BootROM モードに入る方法](#bootrom-モードに入る方法)」の
+> 引数早見表を参照してください。
+
+
 ### 注意
 
 `init_boot_b` に KernelSU-Next パッチが入っている場合、
@@ -177,6 +186,10 @@ spd_dump --wait 300 exec_addr 0x65012f48 ^
   reset
 ```
 
+> **引数の意味**: `exec_addr` / `fdl` のロード先は固定値です。
+> 詳細は「[BootROM モードに入る方法](#bootrom-モードに入る方法)」の
+> 引数早見表を参照してください。
+
 ### 確認
 
 - 3つの `Write Part Done` がすべて表示されること
@@ -200,6 +213,27 @@ spd_dump --wait 300 exec_addr 0x65012f48 ^
   set_active b ^
   reset
 ```
+
+
+> **引数の意味**: `exec_addr` / `fdl` のロード先は固定値です。
+> 詳細は「[BootROM モードに入る方法](#bootrom-モードに入る方法)」の
+> 引数早見表を参照してください。
+
+
+コマンドの引数について（復旧時に慌てないための早見表）:
+
+引数	意味
+--wait 300	端末接続を最大 300 秒待機
+exec_addr 0x65012f48	CVE-2022-38694 バイパスの実行アドレス（固定）
+fdl fdl1-dl.bin 0x65000800	FDL1 を 0x65000800 にロード（固定）
+fdl fdl2-dl.bin 0xb4fffe00	FDL2 を 0xb4fffe00 にロード（固定）
+exec	FDL2 を実行し、ダウンロードモード（FDL2>）へ移行
+w <パーティション> <ファイル>	指定パーティションにファイルを書き込み
+set_active b	スロット B をアクティブに設定（本機は slot B 運用）
+reset	端末を再起動
+注意: exec_addr と FDL のロード先は Nubia S 5G (UMS9620) 固定です。
+他機種では異なるため、docs/01_BOOTLOADER_UNLOCK.md の値を参照してください。
+
 
 ### 主要パーティションの対応表
 
