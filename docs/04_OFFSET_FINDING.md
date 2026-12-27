@@ -616,6 +616,22 @@ Size: 9437184 bytes
 python verify_offsets.py uboot_patched_ret.img
 ---
 
+期待される出力:
+
+```
+Mode: magic64-patched
+Header size: 0x210
+...
+  [ALREADY_PATCHED] code 0x1fec8  file 0x200d8
+         cur=0xd503201f (== patch word)
+  [ALREADY_PATCHED] code 0xbb08  file 0xbd18
+         cur=0xd65f03c0 (== patch word)
+
+Summary: OK=0  ALREADY_PATCHED=2  MISMATCH=0  OUT_OF_RANGE=0
+
+  ✓ パッチ済みファイルです。パッチは正しく適用されています。
+```
+
 ## 6. 分かっていないこと・要検証事項
 
 ここからは **【不明】** な点を正直に列挙します。
