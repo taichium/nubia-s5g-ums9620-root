@@ -16,6 +16,18 @@ Bootloader をアンロックする手順です。
 - 作業中は **USBケーブルを抜かないでください**。
 - 自己責任でお願いします。文鎮化しても保証はありません。
 
+## ⚠️ 事前知識: fastboot unlock は使えません
+
+Nubia S 5G (UMS9620) では、標準的な fastboot コマンドによる
+Bootloader Unlock は**使用できません**。恐らく意図的に開発元により削除されているようです。
+
+```cmd
+fastboot flashing unlock
+# → FAILED (remote: 'unknown cmd.')
+
+fastboot oem unlock
+# → FAILED (remote: 'unknown cmd.')
+
 ---
 
 ## 必要なもの
