@@ -614,7 +614,7 @@ Size: 9437184 bytes
 
 ```cmd
 python verify_offsets.py uboot_patched_ret.img
----
+```
 
 期待される出力:
 
