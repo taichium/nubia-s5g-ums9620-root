@@ -9,19 +9,13 @@ verify_offsets.py — magic64 patch offsets safety check
 既にパッチ済みなら [ALREADY_PATCHED]、
 異なるワードが入っていれば [MISMATCH] を表示します。
 
-[MISMATCH] の場合、そのオフセットは別ファームウェアの可能性が高く、
-パッチを当てると起動不能（ブリック）になる恐れがあります。
-docs/04_OFFSET_FINDING.md の手順で再特定してください。
+magic64 適用後のファイル（payload が 0x210 に移動）も自動検出して
+正しく検証します。
 
 使用例:
     python verify_offsets.py uboot_b.bin
+    python verify_offsets.py uboot_patched_ret.img
     python verify_offsets.py uboot_b.bin --verbose
-    python verify_offsets.py uboot_b.bin --load-base 0xb5000000
-
-Exit code:
-    0  全オフセット OK（または ALREADY_PATCHED）
-    1  1つ以上 MISMATCH
-    2  ファイル読み込みエラー等
 """
 
 import argparse
@@ -29,23 +23,9 @@ import os
 import struct
 import sys
 
-# ──────────────────────────────────────────────────────────────────────
-# 検証対象（ファームウェア 2.8.0_U / Nubia S 5G A403ZT / Z6701S で確認済み）
-#
-# key:   コードオフセット（ファイルオフセット - DHTB ヘッダ 0x200）
-#         magic_pack_ums9620.py の --patch に渡す値と同じ
-# value: (期待ワード, パッチワード, 説明)
-#   - 期待ワード: 純正 uboot_b.bin に入っているべき現在のワード
-#                 ※ little-endian 32bit 値（struct.unpack('<I', ...) の結果）
-#   - パッチワード: magic64 で書き込む予定のワード
-#
-# ファイル上のバイト列との関係:
-#   期待ワード 0xA9BE7BFD → ファイルバイト列 fd 7b be a9
-#   （ARM64 命令は little-endian で格納される）
-# ──────────────────────────────────────────────────────────────────────
 PATCHES = {
     0x1FEC8: (
-        0x97FFAF10,   # BL 0xbd08 (signed imm26 = -0x143c0)
+        0x97FFAF10,   # BL 0xbd08
         0xD503201F,   # NOP
         "BL 0xbd08 (警告呼び出し) -> NOP",
     ),
@@ -56,13 +36,12 @@ PATCHES = {
     ),
 }
 
-# DHTB ヘッダサイズ（"DHTB" の4バイト + ペイロードサイズ等）
+# 純正ファイルの DHTB ヘッダサイズ
 DHTB_HEADER_SIZE = 0x200
+# magic64 適用後の DHTB ヘッダサイズ（payload が 0x210 に移動）
+MAGIC64_HEADER_SIZE = 0x210
 
-# 検証済みファームウェアのパーティションサイズ（参考表示用）
-EXPECTED_PARTITION_SIZE = 0x900000  # 9,437,184 bytes
-# 有効コードサイズ（uboot_bak.bin のサイズ）
-EXPECTED_PAYLOAD_END = 0x217398  # 2,192,280 bytes
+EXPECTED_PARTITION_SIZE = 0x900000
 
 
 def read_u32(data, offset):
@@ -70,7 +49,29 @@ def read_u32(data, offset):
     return struct.unpack("<I", data[offset:offset + 4])[0]
 
 
-def check_dhtb_header(data):
+def detect_magic64(data):
+    """
+    magic64 適用済みかを検出する。
+
+    magic64 は 0x200 に B (branch) 命令を配置し、
+    その後ろを NOP でパディングする。
+    純正ファイルでは 0x200 に BL 0xbd08 などの実命令がある。
+    """
+    if len(data) < DHTB_HEADER_SIZE + 0x10:
+        return False
+
+    w0 = read_u32(data, DHTB_HEADER_SIZE)
+    # ARM64 B 命令: bits[31:26] = 0b000101 → 0x14000000
+    is_branch = (w0 & 0xFC000000) == 0x14000000
+
+    # 後続が NOP または 0 でパディングされているか確認
+    pad_words = [read_u32(data, DHTB_HEADER_SIZE + i) for i in (4, 8, 12)]
+    is_padded = all(w in (0xD503201F, 0x00000000) for w in pad_words)
+
+    return is_branch and is_padded
+
+
+def check_dhtb_header(data, is_magic64):
     """先頭が DHTB ヘッダで始まっているかチェック"""
     if len(data) < DHTB_HEADER_SIZE:
         return False, f"ファイルサイズが小さすぎます ({len(data)} bytes)"
@@ -79,17 +80,15 @@ def check_dhtb_header(data):
     if magic != b"DHTB":
         return False, f"先頭が DHTB ではありません: {magic.hex()} (期待: 44485442)"
 
-    # mImgSize (offset 0x08 にあることが多い、参考表示のみ)
-    img_size = read_u32(data, 0x08) if len(data) >= 0x0C else 0
-    return True, f"DHTB ヘッダ OK (mImgSize=0x{img_size:x})"
+    return True, "DHTB ヘッダ OK"
 
 
-def verify_patches(data, verbose=False):
+def verify_patches(data, header_size, verbose=False):
     """全パッチオフセットを検証。結果リストを返す"""
     results = []
 
     for code_off, (expected_orig, patch_word, desc) in PATCHES.items():
-        file_off = code_off + DHTB_HEADER_SIZE
+        file_off = code_off + header_size
 
         if file_off + 4 > len(data):
             results.append({
@@ -126,17 +125,12 @@ def verify_patches(data, verbose=False):
 
 
 def print_results(results, verbose=False):
-    """検証結果を見やすく表示"""
     print()
     print("Patch verification results:")
     print("-" * 78)
 
     for r in results:
-        code_off = r["code_off"]
-        file_off = r["file_off"]
         status = r["status"]
-        desc = r["desc"]
-
         if status == "OK":
             icon = "OK"
             detail = f"cur=0x{r['cur']:08x} (== expected orig)"
@@ -146,7 +140,7 @@ def print_results(results, verbose=False):
         elif status == "OUT_OF_RANGE":
             icon = "OUT_OF_RANGE"
             detail = "file offset beyond file size"
-        else:  # MISMATCH
+        else:
             icon = "MISMATCH"
             detail = (
                 f"cur=0x{r['cur']:08x} "
@@ -154,19 +148,18 @@ def print_results(results, verbose=False):
                 f"patch=0x{r['patch_word']:08x}"
             )
 
-        print(f"  [{icon}] code 0x{code_off:x}  file 0x{file_off:x}")
-        print(f"         {desc}")
+        print(f"  [{icon}] code 0x{r['code_off']:x}  file 0x{r['file_off']:x}")
+        print(f"         {r['desc']}")
         print(f"         {detail}")
 
         if verbose and status == "MISMATCH":
-            print(f"         >>> オフセットが異なります。")
-            print(f"         >>> docs/04_OFFSET_FINDING.md で再特定してください。")
+            print("         >>> オフセットが異なります。")
+            print("         >>> docs/04_OFFSET_FINDING.md で再特定してください。")
 
     print("-" * 78)
 
 
 def summarize(results):
-    """終了コードを決める"""
     mismatches = sum(1 for r in results if r["status"] == "MISMATCH")
     out_of_range = sum(1 for r in results if r["status"] == "OUT_OF_RANGE")
     already = sum(1 for r in results if r["status"] == "ALREADY_PATCHED")
@@ -185,9 +178,8 @@ def summarize(results):
 
     if already > 0 and ok_count == 0:
         print()
-        print("  このファイルはすでにパッチ済みです。")
-        print("  純正 uboot_b.bin に対して実行してください。")
-        return 0  # 既にパッチ済みなら安全上の問題はない
+        print("  ✓ パッチ済みファイルです。パッチは正しく適用されています。")
+        return 0
 
     print()
     print("  ✓ すべてのオフセットが期待通りです。パッチ生成に進んでください。")
@@ -196,22 +188,11 @@ def summarize(results):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Verify magic64 patch offsets against a stock uboot_b.bin",
+        description="Verify magic64 patch offsets against a uboot_b.bin",
     )
-    parser.add_argument(
-        "input",
-        help="uboot_b.bin のパス",
-    )
-    parser.add_argument(
-        "--verbose", "-v",
-        action="store_true",
-        help="MISMATCH 時に詳細メッセージを表示",
-    )
-    parser.add_argument(
-        "--load-base",
-        default="0xb5000000",
-        help="参考表示用の LOAD_BASE (default: 0xb5000000)",
-    )
+    parser.add_argument("input", help="uboot_b.bin または uboot_patched_*.img のパス")
+    parser.add_argument("--verbose", "-v", action="store_true")
+    parser.add_argument("--load-base", default="0xb5000000")
     args = parser.parse_args()
 
     path = args.input
@@ -226,28 +207,28 @@ def main():
         print(f"ERROR: 読み込み失敗: {e}", file=sys.stderr)
         return 2
 
+    is_magic64 = detect_magic64(data)
+    header_size = MAGIC64_HEADER_SIZE if is_magic64 else DHTB_HEADER_SIZE
+
     print(f"File: {path}")
     print(f"Size: {len(data)} bytes (0x{len(data):x})")
     print(f"LOAD_BASE: {args.load_base}")
+    print(f"Mode: {'magic64-patched' if is_magic64 else 'stock'}")
+    print(f"Header size: 0x{header_size:x}")
 
-    # DHTB ヘッダの確認
-    ok, msg = check_dhtb_header(data)
+    ok, msg = check_dhtb_header(data, is_magic64)
     print(f"Header: {msg}")
     if not ok:
-        print("ERROR: DHTB ヘッダが不正です。正しい uboot_b.bin を指定してください。",
-              file=sys.stderr)
+        print("ERROR: DHTB ヘッダが不正です。", file=sys.stderr)
         return 2
 
-    # パーティションサイズの参考表示
     if len(data) == EXPECTED_PARTITION_SIZE:
-        print(f"Partition size: OK (matches Nubia S 5G 0x{EXPECTED_PARTITION_SIZE:x})")
+        print(f"Partition size: OK (0x{EXPECTED_PARTITION_SIZE:x})")
     else:
         print(f"Partition size: WARNING "
-              f"(expected 0x{EXPECTED_PARTITION_SIZE:x} for Nubia S 5G, "
-              f"got 0x{len(data):x})")
+              f"(expected 0x{EXPECTED_PARTITION_SIZE:x}, got 0x{len(data):x})")
 
-    # 検証実行
-    results = verify_patches(data, verbose=args.verbose)
+    results = verify_patches(data, header_size, verbose=args.verbose)
     print_results(results, verbose=args.verbose)
     return summarize(results)
 
