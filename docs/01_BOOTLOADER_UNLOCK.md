@@ -29,3 +29,39 @@ Bootloader をアンロックする手順です。
 ### `ums9620_ZTE_universal.zip` の中身
 
 展開すると以下のファイルが入っています。
+adb.exe
+AdbWinApi.dll
+AdbWinUsbApi.dll
+Channel.ini
+Channel9.dll
+chsize.exe
+custom_exec_no_verify_65012f48.bin ← CVE-2022-38694 バイパスペイロード
+fdl1-dl.bin ← FDL1 (62,024 bytes)
+fdl2-cboot.bin ← カスタムブートローダー
+fdl2-dl.bin ← FDL2 (1,035,432 bytes)
+fdl2-sign.bin
+gen_spl-unlock.exe ← SPL パッチツール
+misc-wipe.bin ← 初期化フラグ
+spd_dump.exe ← exec_addr 対応版
+unlock_autopatch_9620_autodl.bat ← 自動実行スクリプト
+
+text
+
+---
+
+## 手順
+
+### ステップ1: パッケージ展開
+
+1. `ums9620_ZTE_universal.zip` を `C:\ums9620_ZTE_universal` に展開します。
+2. UNISOC USB ドライバをインストールします（`DriverSetup.exe` を管理者実行）。
+3. 端末の電源を完全に切ります。
+
+### ステップ2: バッチファイル実行
+
+`C:\ums9620_ZTE_universal` で `unlock_autopatch_9620_autodl.bat` をダブルクリック、
+またはコマンドプロンプトから実行します。
+
+```cmd
+cd /d C:\ums9620_ZTE_universal
+unlock_autopatch_9620_autodl.bat
