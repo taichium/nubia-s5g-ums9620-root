@@ -1,0 +1,20 @@
+# バイナリ・イメージ（絶対にコミットしない）
+*.bin
+*.img
+*.pac
+
+# ログ（端末固有情報を含む可能性）
+*.log
+uboot_log_read*
+Log/
+
+# 作業用の中間ファイル
+ramdisk/
+new-boot.img
+*.bak
+
+# パッチ済みファイル
+uboot_patched*.img
+kernelsu_next_patched*.img
+kernelsu_patched*.img
+magisk_patched*.img
