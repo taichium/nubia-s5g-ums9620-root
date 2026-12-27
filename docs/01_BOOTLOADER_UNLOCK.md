@@ -30,8 +30,6 @@ Bootloader をアンロックする手順です。
 
 展開すると以下のファイルが入っています。
 
-GitHubのREADMEで最もよく使われる定番のスタイルです。
-
 ```text
 ├── adb.exe
 ├── AdbWinApi.dll
