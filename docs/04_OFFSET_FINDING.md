@@ -632,6 +632,14 @@ Summary: OK=0  ALREADY_PATCHED=2  MISMATCH=0  OUT_OF_RANGE=0
   ✓ パッチ済みファイルです。パッチは正しく適用されています。
 ```
 
+検証の流れ:
+
+純正 uboot_b.bin → [OK] を確認 → パッチ生成
+
+パッチ済み uboot_patched_ret.img → [ALREADY_PATCHED] を確認 → 書き込みへ
+
+
+
 ## 6. 分かっていないこと・要検証事項
 
 ここからは **【不明】** な点を正直に列挙します。
