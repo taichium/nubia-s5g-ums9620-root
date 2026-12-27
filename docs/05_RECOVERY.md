@@ -23,10 +23,18 @@ Nubia S 5G (Z6701S / UMS9620) の Root 化作業中に起動しなくなった�
 | `NO VALID OS FOUND!!!` が表示される | `init_boot_b` または `vbmeta_b` が不正 | [パターンA](#パターンa-init_boot_b-を純正に戻す) |
 | `Nubia be yourself` 画面で1分後に再起動ループ | `init_boot_b` のパッチが不完全 / LKM 不一致 | [パターンA](#パターンa-init_boot_b-を純正に戻す) |
 | 画面が真っ暗のまま何も表示されない | `uboot_b` のパッチが不正 / `splloader` が不正 | [パターンC](#パターンc-完全純正復旧) |
-| カーネルパニックで即時再起動 | LKM の KMI 不一致（`android15-6.6` を使った等） | [パターンA](#パターンa-init_boot_b-を純正に戻す) |
+| カーネルパニックで即時再起動 | **誤った KMI の LKM を適用した**（本機の正しい KMI は `android13-5.15`。`android15-6.6` や `android14-6.1` など別 KMI の `.ko` を使うと発生） | [パターンA](#パターンa-init_boot_b-を純正に戻す) |
 | Fastboot / Recovery に入れない | ブートローダー層の問題 | [パターンC](#パターンc-完全純正復旧) |
 | `spd_dump` が端末を認識しない | USB ドライバ / ポートの問題 | [BootROM に入る方法](#bootrom-モードに入る方法) |
 | 端末が全く反応しない | バッテリー切れ / ハードウェア障害 | 充電してから再試行 |
+
+
+> **KMI についての補足**: 本機のカーネルは `5.15.178-android13-8` であり、
+> 正しい KMI は **`android13-5.15`** です（`docs/02_ROOT_MAGIC64.md` 参照）。
+> `android15-6.6` は Android 15 世代の**別カーネル向け KMI** であり、
+> 本機とは無関係です。誤って別 KMI の `.ko` を `init_boot_b` に適用すると、
+> `module_layout` の CRC 不一致やシンボル解決失敗によりカーネルパニックを
+> 起こします。
 
 ---
 
