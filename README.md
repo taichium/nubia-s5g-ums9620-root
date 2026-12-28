@@ -136,13 +136,14 @@ certutil -hashfile Nubia-S5G-A403ZT-2.8.0U-Generic-Firmware.zip SHA256
 
 検証済み環境
 
-項目 値
-機種 Nubia S 5G (A403ZT / Z6701S)
-SoC Unisoc UMS9620 (T760)
-Android 15
-カーネル 5.15.178-android13-8
-ファームウェア 2.8.0_U
-スロット B
+| 項目 | 値 |
+|---|---|
+| 機種 | Nubia S 5G (A403ZT / Z6701S) |
+| SoC Unisoc | UMS9620 (T760) |
+| Android | 15 |
+| カーネル | 5.15.178-android13-8 |
+| ファームウェア | 2.8.0_U |
+| スロット | B |
 
 ## 📜 ライセンス
 
