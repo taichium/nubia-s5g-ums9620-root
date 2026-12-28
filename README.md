@@ -114,8 +114,11 @@ Nubia S 5G (UMS9620) Root guide — magic64 + KernelSU-Next
 | l_agdsp_a/b.bin, pm_sys_a/b.bin, ch_sys_a/b.bin | 個体特性含む可能性（未確認） |
 | miscdata.bin | シリアル番号、ロック状態、端末固有フラグ |
 
-### SHA-256
-（ZIPのSHA-256ハッシュを記載）
+### SHA-256C:
+adf10f4a9a8ebdedcd59e1afdd62e5678e5d3031f7cdb31fa7a634e171a28a07
+
+C:\Users\st_wo\Downloads>
+
 
 ```
 
