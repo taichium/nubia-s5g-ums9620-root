@@ -148,6 +148,15 @@ certutil -hashfile Nubia-S5G-A403ZT-2.8.0U-Generic-Firmware.zip SHA256
 | ファームウェア | 2.8.0_U |
 | スロット | B |
 
+## 謝辞・協力
+
+本プロジェクトの調査・解析・ドキュメント作成にあたり、以下のAIツールを活用しました。
+
+- Google AI モード（Gemini） — 情報収集・手順の壁打ち
+- DeepSeek V4.1 flash 1214 — バイナリ解析補助・ドキュメント執筆・検証スクリプト作成
+
+AIの出力は補助であり、最終的な判断・実機検証は自己責任で実施しています。
+
 ## 📜 ライセンス
 
 このリポジトリのドキュメントは **MIT License** です（詳細は [LICENSE](LICENSE)）。
