@@ -96,7 +96,7 @@ adb shell getprop ro.boot.slot_suffix
 | デバイスツリー | dtb_a/b.bin, dtbo_a/b.bin | ハードウェア構成依存 |
 | ロゴ・表示 | logo_a/b.bin, fbootlogo.bin | |
 | TEE・セキュリティ | trustos_a/b.bin, teecfg_a/b.bin, ise_a/b.bin | |
-| ハイパーバイザ | hypervisor_a/b.bin | |
+| ハイパーバイザ | hypervsior_a/b.bin | |
 | その他 | common_rs1_a/b.bin, common_rs2_a/b.bin | |
 
 **合計: 38ファイル・約659MB（2026/12/27時点）**
