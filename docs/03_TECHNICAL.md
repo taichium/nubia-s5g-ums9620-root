@@ -602,36 +602,3 @@ VID = 0x1
 
 この組み合わせにより、**ZTE の各層の検証を独立に突破**しつつ、
 **SPL の RSA 署名検証は純正のまま**通過させることに成功しています。
-```
-
----
-
-## ⚠️ 関連ファイルの修正について
-
-今回の `03_TECHNICAL.md` の書き直しに伴い、以下の**2ファイルにも同じ誤り**があることを確認しました。あわせて修正してください。
-
-### 1. `scripts/verify_offsets.py` — `0xBB08` の期待値が誤り
-
-```python
-# 誤り
-0xBB08: (
-    0xFD7BBEA9,   # ← これは byte 列を逆順に読んだ値
-    0xD65F03C0,
-    "0xbd08 関数先頭 -> RET",
-),
-
-# 正しい（little-endian 32bit 値）
-0xBB08: (
-    0xA9BE7BFD,   # STP X29, X30, [SP, #-0x20]!
-    0xD65F03C0,
-    "0xbd08 関数先頭 -> RET",
-),
-```
-
-`0xFD7BBEA9` はファイル上のバイト列 `fd 7b be a9` を**big-endian で読んだ値**で、ARM64 の命令エンコーディング（little-endian の 32bit 値 `0xA9BE7BFD`）とは異なります。`struct.unpack('<I', ...)` は little-endian で読むので、期待値は `0xA9BE7BFD` が正解です。
-
-### 2. `docs/04_OFFSET_FINDING.md` — 同じ誤りが2箇所
-
-- セクション 1.3 の表: `0xfd7bbea9` → **`0xa9be7bfd`**
-- セクション 5 の `verify_offsets.py`: 上記と同じ修正
-
