@@ -267,6 +267,19 @@ spd_dump --wait 300 exec_addr 0x65012f48 ^
 
 約 6.3GB、読み出しに **5〜8分** かかります。
 
+
+### その他のUnisoc独自表記：`hypervsior`
+
+Unisocファームウェアには、実際の英語のスペルとは異なる
+パーティション名が存在します。
+
+| 正しい英語 | Unisocパーティション名 |
+|---|---|
+| hypervisor | **`hypervsior`**（iとoが入れ替わり） |
+
+`hypervsior_a` / `hypervsior_b` はUMS9620を含む複数のUnisoc SoCで
+共通して使われており、`spd_dump` のコマンドではこの表記を使う必要があります。
+
 ---
 
 ## トラブルシューティング
