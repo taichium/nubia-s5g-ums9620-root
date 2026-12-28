@@ -27,8 +27,8 @@ fastboot flashing unlock
 
 fastboot oem unlock
 # → FAILED (remote: 'unknown cmd.')
+```
 
----
 
 ## 必要なもの
 
