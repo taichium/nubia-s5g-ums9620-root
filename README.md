@@ -34,6 +34,20 @@ Nubia S 5G (UMS9620) Root guide — magic64 + KernelSU-Next
 
 詳細は [docs/01_BOOTLOADER_UNLOCK.md](docs/01_BOOTLOADER_UNLOCK.md) から順に読んでください。
 
+
+## ⚠️ スロット（A/B）について — 最初に確認してください
+
+本手順は **アクティブスロットが B の端末** で検証しています。
+`uboot_b` / `init_boot_b` / `vbmeta_b` という `_b` 表記は、
+**端末の現在のアクティブスロットに合わせている**だけで、
+Bスロットを選んだ理由は「検証時の端末がたまたまBだった」からです。
+
+### 自分の端末のアクティブスロットを確認する
+
+```cmd
+adb shell getprop ro.boot.slot_suffix
+```
+
 ## 📁 ドキュメント構成
 
 | ファイル | 内容 |
