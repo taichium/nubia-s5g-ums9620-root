@@ -56,7 +56,37 @@ Nubia S 5G (UMS9620) Root guide — magic64 + KernelSU-Next
 
 - **OTA更新はしないでください**。`uboot_b` パッチが上書きされ、起動不能になる可能性があります。
 - パッチ済みバイナリは**配布していません**。必ず**自分自身の純正バックアップ**から生成してください。
+## Generic Firmware
 
+本リポジトリで使用する汎用ファームウェアは、OneDriveで共有しています。
+
+### ダウンロード
+
+- **共有リンク**: [Generic_Firmware (OneDrive)](https://1drv.ms/u/c/f4e40f491b254962/IQB2--yQ7lgdQ4ifE9NUTj9wAZtICyFBPOR28SjFKV_TWN4?e=7lGCTe)
+
+> **注意事項**
+> - 上記リンクはOneDriveの共有リンクです。ブラウザで開いてファイルを取得してください。
+> - `git clone` や `curl` では取得できません（直接ダウンロードリンクではありません）。
+> - リンクの閲覧にはMicrosoftアカウントでのサインインが必要な場合があります。
+> - 共有リンクの有効期限・アクセス権限はOneDrive側の設定に依存します。
+
+### 収録ファイル（概要）
+
+| 分類 | ファイル例 | 備考 |
+| :--- | :--- | :--- |
+| ブート関連 | `boot_a.bin`, `boot_b.bin`, `init_boot_a.bin`, `vendor_boot_a.bin` | A/Bスロット構成 |
+| ブートローダ | `splloader.bin`, `uboot_a.bin`, `sml_a.bin` | |
+| 検証・メタデータ | `vbmeta_a.bin`, `vbmeta_system_a.bin`, `avbmeta_rs_a.bin` | AVB署名情報を含む |
+| デバイスツリー | `dtb_a.bin`, `dtbo_a.bin` | ハードウェア構成依存 |
+| ロゴ・表示 | `logo_a.bin`, `fbootlogo.bin` | |
+| TEE・セキュリティ | `trustos_a.bin`, `teecfg_a.bin`, `ise_a.bin` | |
+| ハイパーバイザ | `hypervsior_a.bin` | |
+| その他 | `common_rs1_a.bin`, `common_rs2_a.bin` | |
+
+合計45ファイル・約659MB（2026/12/27時点）。
+
+> **端末固有情報について**
+> 本ファームウェアは汎用版のため、シリアルナンバー・IMEI・MACアドレスなどの個体識別情報は含まれません。ただし、`vbmeta` 系の署名情報や `dtb`/`dtbo` などのハードウェア構成依存データは含まれます。
 ## 📜 ライセンス
 
 このリポジトリのドキュメントは **MIT License** です（詳細は [LICENSE](LICENSE)）。
