@@ -115,16 +115,14 @@ Nubia S 5G (UMS9620) Root guide — magic64 + KernelSU-Next
 | miscdata.bin | シリアル番号、ロック状態、端末固有フラグ |
 
 ### SHA-256C:
+
+```
 adf10f4a9a8ebdedcd59e1afdd62e5678e5d3031f7cdb31fa7a634e171a28a07
-
-C:\Users\st_wo\Downloads>
-
-
 ```
 
 取得方法:
 ```cmd
-certutil -hashfile Nubia-S5G-A403ZT-2.8.0U-Generic-Firmware.zip SHA256
+certutil -hashfile nubia-s5g-a403zt-2.8.0u-generic-firmware.zip SHA256
 ```
 
 免責事項
