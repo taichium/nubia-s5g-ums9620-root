@@ -56,37 +56,67 @@ Nubia S 5G (UMS9620) Root guide — magic64 + KernelSU-Next
 
 - **OTA更新はしないでください**。`uboot_b` パッチが上書きされ、起動不能になる可能性があります。
 - パッチ済みバイナリは**配布していません**。必ず**自分自身の純正バックアップ**から生成してください。
+
 ## Generic Firmware
 
 本リポジトリで使用する汎用ファームウェアは、OneDriveで共有しています。
 
 ### ダウンロード
 
-- **共有リンク**: [Generic_Firmware (OneDrive)](https://1drv.ms/u/c/f4e40f491b254962/IQB2--yQ7lgdQ4ifE9NUTj9wAZtICyFBPOR28SjFKV_TWN4?e=7lGCTe)
+**共有リンク**: [Generic_Firmware (OneDrive)](https://1drv.ms/u/c/f4e40f491b254962/IQB2--yQ7lgdQ4ifE9NUTj9wAZtICyFBPOR28SjFKV_TWN4?e=7lGCTe)
 
-> **注意事項**
-> - 上記リンクはOneDriveの共有リンクです。ブラウザで開いてファイルを取得してください。
-> - `git clone` や `curl` では取得できません（直接ダウンロードリンクではありません）。
-> - リンクの閲覧にはMicrosoftアカウントでのサインインが必要な場合があります。
-> - 共有リンクの有効期限・アクセス権限はOneDrive側の設定に依存します。
+### 注意事項
+
+- 上記リンクはOneDriveの共有リンクです。ブラウザで開いてファイルを取得してください。
+- `git clone` や `curl` では取得できません（直接ダウンロードリンクではありません）。
+- リンクの閲覧にはMicrosoftアカウントでのサインインが必要な場合があります。
+- 共有リンクの有効期限・アクセス権限はOneDrive側の設定に依存します。
+- **リンクが無効になった場合は、GitHubのIssueで通知してください。**
 
 ### 収録ファイル（概要）
 
 | 分類 | ファイル例 | 備考 |
-| :--- | :--- | :--- |
-| ブート関連 | `boot_a.bin`, `boot_b.bin`, `init_boot_a.bin`, `vendor_boot_a.bin` | A/Bスロット構成 |
-| ブートローダ | `splloader.bin`, `uboot_a.bin`, `sml_a.bin` | |
-| 検証・メタデータ | `vbmeta_a.bin`, `vbmeta_system_a.bin`, `avbmeta_rs_a.bin` | AVB署名情報を含む |
-| デバイスツリー | `dtb_a.bin`, `dtbo_a.bin` | ハードウェア構成依存 |
-| ロゴ・表示 | `logo_a.bin`, `fbootlogo.bin` | |
-| TEE・セキュリティ | `trustos_a.bin`, `teecfg_a.bin`, `ise_a.bin` | |
-| ハイパーバイザ | `hypervsior_a.bin` | |
-| その他 | `common_rs1_a.bin`, `common_rs2_a.bin` | |
+|---|---|---|
+| ブート関連 | boot_a/b.bin, init_boot_a/b.bin, vendor_boot_a/b.bin | A/Bスロット構成 |
+| ブートローダ | splloader.bin, uboot_a/b.bin, sml_a/b.bin | |
+| 検証・メタデータ | vbmeta_a/b.bin, vbmeta_system_*.bin, avbmeta_rs_*.bin | AVB署名情報 |
+| デバイスツリー | dtb_a/b.bin, dtbo_a/b.bin | ハードウェア構成依存 |
+| ロゴ・表示 | logo_a/b.bin, fbootlogo.bin | |
+| TEE・セキュリティ | trustos_a/b.bin, teecfg_a/b.bin, ise_a/b.bin | |
+| ハイパーバイザ | hypervsior_a/b.bin | |
+| その他 | common_rs1_a/b.bin, common_rs2_a/b.bin | |
 
-合計45ファイル・約659MB（2026/12/27時点）。
+**合計: 38ファイル・約659MB（2026/12/27時点）**
 
-> **端末固有情報について**
-> 本ファームウェアは汎用版のため、シリアルナンバー・IMEI・MACアドレスなどの個体識別情報は含まれません。ただし、`vbmeta` 系の署名情報や `dtb`/`dtbo` などのハードウェア構成依存データは含まれます。
+> **注**: ファイル数は実際にZIPを展開して確認してください。
+> `dir /b *.bin | find /c /v ""` でカウントできます。
+
+### 端末固有情報について
+
+本ファームウェアは汎用版のため、シリアルナンバー・IMEI・MACアドレスなどの
+個体識別情報は含まれません。ただし、vbmeta系の署名情報やdtb/dtboなどの
+ハードウェア構成依存データは含まれます。
+
+**除外したファイル**（個体固有情報を含むため非収録）:
+
+| ファイル | 含まれる情報 |
+|---|---|
+| prodnv.bin | シリアル番号、IMEI、MACアドレス、DRMキー |
+| persist.bin | センサーキャリブレーション、Wi-Fi/BT MAC |
+| ztepersist.bin | アプリ使用履歴、充電履歴、OTA履歴 |
+| nr_fixnv1/2_a/b.bin | モデム固定NV（IMEI関連） |
+| nr_runtimenv1/2.bin | モデム実行時NV |
+| nr_modem_a/b.bin, nr_phy_a/b.bin | モデム・RFキャリブレーション（未確認） |
+| nr_deltanv_a/b.bin | ネットワーク差分NV |
+| calinv.bin | RFキャリブレーション |
+| ztecfg.bin | キャリア・個体設定 |
+| isedata.bin | セキュアエレメント固有データ |
+| l_agdsp_a/b.bin, pm_sys_a/b.bin, ch_sys_a/b.bin | 個体特性含む可能性（未確認） |
+| miscdata.bin | シリアル番号、ロック状態、端末固有フラグ |
+
+### SHA-256
+
+
 ## 📜 ライセンス
 
 このリポジトリのドキュメントは **MIT License** です（詳細は [LICENSE](LICENSE)）。
