@@ -34,10 +34,20 @@ fastboot oem unlock
 
 | ファイル | 入手元 | 備考 |
 |---|---|---|
-| `ums9620_ZTE_universal.zip` | [TomKing062/CVE-2022-38694_unlock_bootloader](https://github.com/TomKing062/CVE-2022-38694_unlock_bootloader) Releases | 最新リリースの Assets から |
-| UNISOC USB ドライバ | `SPD_Driver_R4.20.4201` 以降 | 検索して入手 |
+| `ums9620_ZTE_universal.zip` | [CVE-2022-38694_unlock_bootloader リリース1.72](https://github.com/TomKing062/CVE-2022-38694_unlock_bootloader/releases/tag/1.72) | `ums9620_ZTE_universal.zip` を使用 |
+| UNISOC USB ドライバ | [SPD_Driver_R4.20.4201 (OneDrive)](https://1drv.ms/u/c/f4e40f491b254962/IQAoUUMQydjITKpkVfc6RaDoAfdCktb5BWwyIps5uEeqFMw?e=2uqxfC) | ZIP内の `DriverSetup.exe` を管理者実行 |
 | Windows PC | — | 半角英数字のパスで作業 |
 
+### UNISOC USB ドライバについて
+
+`SPD_Driver_R4.20.4201.zip` をOneDriveで共有しています。
+
+- ZIP内の `DriverSetup.exe` を**管理者として実行**してください。
+- インストール後、端末をBootROMモードで接続すると
+  デバイスマネージャーに `SPD U2S Diag (COMx)` が表示されます。
+- ドライバが正しく入っていないと、`spd_dump` が端末を認識できません。
+- 共有リンクの有効期限・アクセス権限はOneDrive側の設定に依存します。
+  リンクが無効になった場合は、GitHubのIssueで通知してください。
 ### `ums9620_ZTE_universal.zip` の中身
 
 展開すると以下のファイルが入っています。
