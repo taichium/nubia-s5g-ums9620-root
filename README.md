@@ -1,6 +1,5 @@
-# nubia-s5g-ums9620-root
-Nubia S 5G (UMS9620) Root guide — magic64 + KernelSU-Next
-# Nubia S 5G (Z6701S) Root Guide — UMS9620 / KernelSU-Next
+# Nubia S 5G (A403ZT / Z6701S, Unisoc UMS9620 / T760) Bootloader Unlock & Root Guide — magic64 + KernelSU-Next
+
 
 > Nubia S 5G (Unisoc UMS9620, Android 15, kernel 5.15.178-android13-8) の
 > Bootloader Unlock から KernelSU-Next による Root 化までの手順です。
@@ -97,7 +96,7 @@ adb shell getprop ro.boot.slot_suffix
 | デバイスツリー | dtb_a/b.bin, dtbo_a/b.bin | ハードウェア構成依存 |
 | ロゴ・表示 | logo_a/b.bin, fbootlogo.bin | |
 | TEE・セキュリティ | trustos_a/b.bin, teecfg_a/b.bin, ise_a/b.bin | |
-| ハイパーバイザ | hypervsior_a/b.bin | |
+| ハイパーバイザ | hypervisor_a/b.bin | |
 | その他 | common_rs1_a/b.bin, common_rs2_a/b.bin | |
 
 **合計: 38ファイル・約659MB（2026/12/27時点）**
