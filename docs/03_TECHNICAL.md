@@ -6,6 +6,14 @@ Nubia S 5G (A403ZT / メーカー型番 Z6701S / Unisoc UMS9620) の起動チェ
 
 ---
 
+> **English abstract**: Technical deep dive into why disabling the `0xbd08`
+> warning/stop function in U-Boot bypasses `NO VALID OS FOUND!!!`.
+> Covers AVB verification flow, the `WARNNING` (double-N) typo in ZTE's
+> binary, magic64's signature-preserving mechanism, and why all previous
+> attempts (Magisk, APatch, vbmeta patches, magiskboot repack) failed.
+
+---
+
 ## 0. オフセット表記について（最初に必ず読んでください）
 
 本ドキュメントでは、2種類のオフセットを扱います。混同を防ぐため、
