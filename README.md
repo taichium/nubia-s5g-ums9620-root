@@ -1,9 +1,28 @@
 # Nubia S 5G (A403ZT / Z6701S, Unisoc UMS9620 / T760) Bootloader Unlock & Root Guide — magic64 + KernelSU-Next
 
-
 > Nubia S 5G (Unisoc UMS9620, Android 15, kernel 5.15.178-android13-8) の
 > Bootloader Unlock から KernelSU-Next による Root 化までの手順です。
 > **ファームウェア 2.8.0_U で検証済み。**
+
+---
+
+> **English summary**: Root guide for Nubia S 5G (A403ZT / Z6701S, Unisoc UMS9620 / T760,
+> Android 15, kernel 5.15.178-android13-8). Verified on firmware 2.8.0_U, active slot B.
+> Uses **magic64** (signature-preserving U-Boot runtime patching) + **KernelSU-Next LKM**
+> (`android13-5.15`). Detailed docs are in Japanese — see `docs/` for full instructions.
+
+**Key points**:
+- Bootloader unlock via CVE-2022-38694 (`exec_addr 0x65012f48`)
+- magic64 patch on `uboot_b`: `0x1fec8` NOP + `0xbb08` RET
+- KernelSU-Next v3.4.2 LKM on `init_boot_b` (KMI `android13-5.15`)
+- `vbmeta_b` stays stock (do NOT modify)
+
+**Verified environment**: Nubia S 5G (A403ZT), UMS9620, Android 15, FW 2.8.0_U, slot B.
+
+**Docs** (Japanese): `docs/01_BOOTLOADER_UNLOCK.md`, `docs/02_ROOT_MAGIC64.md`,
+`docs/03_TECHNICAL.md`, `docs/04_OFFSET_FINDING.md`, `docs/05_RECOVERY.md`
+
+---
 
 ## ⚠️ 免責事項（最初に必ず読んでください）
 
